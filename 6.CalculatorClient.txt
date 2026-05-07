@@ -1,0 +1,33 @@
+import java.net.*;
+import java.io.*;
+
+public class CalculatorClient {
+    static String BASE = "http://localhost:8080";
+
+    public static void main(String[] args) throws Exception {
+        System.out.println("=== Calculator Web Service Client ===\n");
+
+        System.out.println("Calling add?a=10&b=5:");
+        System.out.println("  Response: " + callService("/add?a=10&b=5"));
+
+        System.out.println("\nCalling multiply?a=6&b=7:");
+        System.out.println("  Response: " + callService("/multiply?a=6&b=7"));
+
+        System.out.println("\nCalling add?a=100&b=200:");
+        System.out.println("  Response: " + callService("/add?a=100&b=200"));
+
+        System.out.println("\nAll service calls completed!");
+    }
+
+    static String callService(String path) throws Exception {
+        URL url = new URL(BASE + path);
+        HttpURLConnection con = (HttpURLConnection) url.openConnection();
+        con.setRequestMethod("GET");
+        BufferedReader in = new BufferedReader(new InputStreamReader(con.getInputStream()));
+        StringBuilder sb = new StringBuilder();
+        String line;
+        while ((line = in.readLine()) != null) sb.append(line);
+        in.close();
+        return sb.toString();
+    }
+}

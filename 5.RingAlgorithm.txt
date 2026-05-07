@@ -1,0 +1,51 @@
+import java.util.*;
+
+public class RingAlgorithm {
+    static int n = 5;
+    static boolean[] active = {true, true, false, true, true}; // process 2 down
+    static int initiator = 1;
+
+    public static void main(String[] args) {
+        System.out.println("=== Ring Algorithm for Leader Election ===\n");
+
+        System.out.println("Process status:");
+        for (int i = 0; i < n; i++)
+            System.out.println("  Process " + i + ": " + (active[i] ? "ACTIVE" : "DOWN"));
+
+        System.out.println("\nProcess " + initiator + " starts election (leader crashed).\n");
+
+        List<Integer> electionMsg = new ArrayList<>();
+        electionMsg.add(initiator);
+
+        int current = nextActive(initiator);
+
+        while (true) {
+            System.out.println("Message " + electionMsg + " arrives at Process " + current);
+
+            if (current == initiator) {
+                int leader = Collections.max(electionMsg);
+                System.out.println("\nMessage returned to initiator. Max ID = " + leader);
+                System.out.println("Sending COORDINATOR(" + leader + ") to all processes...");
+
+                int notify = nextActive(initiator);
+                while (notify != initiator) {
+                    System.out.println("  Process " + notify + " acknowledges leader = " + leader);
+                    notify = nextActive(notify);
+                }
+                System.out.println("\n*** Process " + leader + " is the NEW LEADER ***");
+                break;
+            }
+
+            if (!electionMsg.contains(current))
+                electionMsg.add(current);
+
+            current = nextActive(current);
+        }
+    }
+
+    static int nextActive(int p) {
+        int next = (p + 1) % n;
+        while (!active[next]) next = (next + 1) % n;
+        return next;
+    }
+}

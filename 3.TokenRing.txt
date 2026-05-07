@@ -1,0 +1,36 @@
+public class TokenRing {
+    static int n = 4;
+    static boolean[] request = {true, false, true, false};
+    static int tokenHolder = 0;
+
+    public static void main(String[] args) throws InterruptedException {
+        System.out.println("=== Token Ring Mutual Exclusion ===\n");
+        System.out.println("Processes requesting Critical Section:");
+        for (int i = 0; i < n; i++)
+            if (request[i]) System.out.println("  Process " + i + " wants CS");
+
+        System.out.println("\nToken starts at Process " + tokenHolder + "\n");
+
+        for (int round = 0; round < n * 2; round++) {
+            System.out.println("Token at Process " + tokenHolder);
+
+            if (request[tokenHolder]) {
+                System.out.println("  Process " + tokenHolder + " ENTERS Critical Section");
+                Thread.sleep(300);
+                System.out.println("  Process " + tokenHolder + " EXITS Critical Section");
+                request[tokenHolder] = false;
+            } else {
+                System.out.println("  Process " + tokenHolder + " passes token (no request)");
+            }
+
+            tokenHolder = (tokenHolder + 1) % n;
+            System.out.println();
+
+            boolean anyRequest = false;
+            for (boolean r : request) if (r) { anyRequest = true; break; }
+            if (!anyRequest) break;
+        }
+
+        System.out.println("All processes finished. Mutual exclusion maintained!");
+    }
+}

@@ -1,0 +1,48 @@
+public class BerkeleyAlgorithm {
+
+    static int masterTime = 10;
+    static int[] slaveClocks = {5, 15, 25};
+
+    public static void main(String[] args) {
+        System.out.println("=== Berkeley Clock Synchronization ===\n");
+
+        System.out.println("Initial Clocks:");
+        System.out.println("  Master Clock: " + masterTime);
+        for (int i = 0; i < slaveClocks.length; i++)
+            System.out.println("  Slave " + (i+1) + " Clock: " + slaveClocks[i]);
+
+        // Step 1: Master requests time from all slaves
+        System.out.println("\nStep 1: Master collects all clock times.");
+        int[] allTimes = new int[slaveClocks.length + 1];
+        allTimes[0] = masterTime;
+        for (int i = 0; i < slaveClocks.length; i++)
+            allTimes[i + 1] = slaveClocks[i];
+
+        // Step 2: Calculate average
+        int sum = 0;
+        for (int t : allTimes) sum += t;
+        int average = sum / allTimes.length;
+        System.out.println("Step 2: Average Time = " + average);
+
+        // Step 3: Calculate and send adjustments
+        System.out.println("\nStep 3: Adjustments sent by Master:");
+        int masterAdj = average - masterTime;
+        System.out.println("  Master adjustment: " + masterAdj);
+        for (int i = 0; i < slaveClocks.length; i++) {
+            int diff = average - slaveClocks[i];
+            System.out.println("  Slave " + (i+1) + " adjustment: " + diff);
+        }
+
+        // Step 4: Apply adjustments
+        masterTime += (average - masterTime);
+        for (int i = 0; i < slaveClocks.length; i++)
+            slaveClocks[i] += (average - slaveClocks[i]);
+
+        System.out.println("\nStep 4: Synchronized Clocks:");
+        System.out.println("  Master: " + masterTime);
+        for (int i = 0; i < slaveClocks.length; i++)
+            System.out.println("  Slave " + (i+1) + ": " + slaveClocks[i]);
+
+        System.out.println("\nAll clocks synchronized successfully!");
+    }
+}

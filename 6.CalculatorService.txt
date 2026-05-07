@@ -1,0 +1,53 @@
+import com.sun.net.httpserver.*;
+import java.io.*;
+import java.net.*;
+import java.util.*;
+
+public class CalculatorService {
+    public static void main(String[] args) throws Exception {
+        HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
+
+        server.createContext("/add", exchange -> {
+            String query = exchange.getRequestURI().getQuery();
+            Map<String, Integer> params = parseQuery(query);
+            int result = params.get("a") + params.get("b");
+            String resp = "ADD: " + params.get("a") + " + " + params.get("b") + " = " + result;
+            sendResponse(exchange, resp);
+        });
+
+        server.createContext("/multiply", exchange -> {
+            String query = exchange.getRequestURI().getQuery();
+            Map<String, Integer> params = parseQuery(query);
+            int result = params.get("a") * params.get("b");
+            String resp = "MULTIPLY: " + params.get("a") + " * " + params.get("b") + " = " + result;
+            sendResponse(exchange, resp);
+        });
+
+        server.createContext("/", exchange -> {
+            String info = "Calculator Web Service Running!\nEndpoints:\n  /add?a=5&b=3\n  /multiply?a=5&b=3";
+            sendResponse(exchange, info);
+        });
+
+        server.start();
+        System.out.println("Web Service started at http://localhost:8080");
+        System.out.println("Press Ctrl+C to stop.");
+    }
+
+    static Map<String, Integer> parseQuery(String query) {
+        Map<String, Integer> map = new HashMap<>();
+        for (String part : query.split("&")) {
+            String[] kv = part.split("=");
+            map.put(kv[0], Integer.parseInt(kv[1]));
+        }
+        return map;
+    }
+
+    static void sendResponse(HttpExchange ex, String response) throws IOException {
+        byte[] bytes = response.getBytes();
+        ex.sendResponseHeaders(200, bytes.length);
+        OutputStream os = ex.getResponseBody();
+        os.write(bytes);
+        os.close();
+        System.out.println("[Service] Handled: " + ex.getRequestURI());
+    }
+}

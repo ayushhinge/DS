@@ -1,0 +1,45 @@
+public class BullyAlgorithm {
+    static int n = 5;
+    static boolean[] active = {true, true, false, true, true}; // process 2 is down
+
+    public static void main(String[] args) {
+        System.out.println("=== Bully Algorithm for Leader Election ===\n");
+
+        System.out.println("Process status:");
+        for (int i = 0; i < n; i++)
+            System.out.println("  Process " + i + ": " + (active[i] ? "ACTIVE" : "DOWN"));
+
+        // Simulate: process 4 (highest = leader) crashes
+        active[4] = false;
+        System.out.println("\nProcess 4 (leader) has CRASHED!");
+
+        // Process 1 detects failure and initiates election
+        System.out.println("Process 1 detects failure and starts ELECTION.\n");
+        startElection(1);
+    }
+
+    static void startElection(int p) {
+        System.out.println("Process " + p + " sends ELECTION to higher-ID processes...");
+        boolean higherResponded = false;
+
+        for (int i = p + 1; i < n; i++) {
+            if (active[i]) {
+                System.out.println("  Process " + i + " replies OK to Process " + p);
+                System.out.println("  Process " + p + " steps down.");
+                higherResponded = true;
+                startElection(i);
+                break;
+            }
+        }
+
+        if (!higherResponded) {
+            System.out.println("\nNo higher process responded to Process " + p);
+            System.out.println("Process " + p + " declares itself COORDINATOR.");
+            for (int i = 0; i < n; i++) {
+                if (i != p && active[i])
+                    System.out.println("  Sending COORDINATOR msg to Process " + i);
+            }
+            System.out.println("\n*** Process " + p + " is the NEW LEADER ***");
+        }
+    }
+}

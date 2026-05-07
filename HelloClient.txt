@@ -1,0 +1,31 @@
+import java.rmi.*;
+import java.rmi.registry.*;
+import java.util.concurrent.*;
+
+public class HelloClient {
+    public static void main(String[] args) throws Exception {
+        Registry registry = LocateRegistry.getRegistry("localhost", 1099);
+        HelloInterface stub = (HelloInterface) registry.lookup("HelloService");
+
+        // Multi-threaded: 3 clients simultaneously
+        ExecutorService pool = Executors.newFixedThreadPool(3);
+
+        for (int i = 1; i <= 3; i++) {
+            final int clientId = i;
+            pool.submit(() -> {
+                try {
+                    String response = stub.sayHello("Client-" + clientId);
+                    int sum = stub.add(clientId * 10, clientId * 5);
+                    System.out.println("[Client-" + clientId + "] " + response);
+                    System.out.println("[Client-" + clientId + "] add result = " + sum);
+                } catch (RemoteException e) {
+                    e.printStackTrace();
+                }
+            });
+        }
+
+        pool.shutdown();
+        pool.awaitTermination(10, TimeUnit.SECONDS);
+        System.out.println("All clients done.");
+    }
+}
